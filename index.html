@@ -2,10 +2,20 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <link rel="stylesheet" href="styles.css">
-    <script type="text/javascript" src="main.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/main.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>notes-app</title>
+
+    <form id="note-form">
+      <input id="title" placeholder="Titel" required />
+      <textarea id="content" placeholder="Notizinhalt"
+        required></textarea>
+      <button type="submit">Speichern</button>
+    </form>
+
+  <ul id="notes-list"></ul>
+
   </head>
 
   <body>
