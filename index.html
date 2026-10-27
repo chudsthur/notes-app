@@ -19,9 +19,29 @@
   </head>
 
   <body>
+    <section id="liste">
+    <div>
+      <p>Title</p>
+      <p>Content</p>
+    </div>
+    </section>
 
+    <script>
+      const url = "http://notes.iso.lmeier.ch/api/collections/notes/records";
+      fetch(url)
+        .then((res) => {
+          return res.json();
+        })
+        .then((notes) => {
+          const liste = document.getElementById("liste");
+        liste.innerHTML = "";
+        notes.items.forEach((note) => {
+          let paragraph = document.createElement("p");
+          paragraph.innerHTML = notes.title + "<br>" + note.content;
+          liste.appendChild(paragraph);
+        });
+      });
 
-
+    </script>
   </body>
-
 </html>
