@@ -1,28 +1,99 @@
+// Start Config
 const BASE_URL = "http://notes.iso.lmeier.ch";
-const NOTES_ENDPOINT =
-    `${BASE_URL}/api/collections/notes/records`;
+const NOTES_ENDPOINT = `${BASE_URL}/api/collections/notes/records`;
+const AUTH_URL = `${BASE_URL}/api/collections/auth-with-password`;
 
 const form = document.querySelector("#note-form");
 const notesList = document.querySelector("#notes-list");
+const loginForm = document.querySelector("#login-form");
 
+
+// ------------------ Login ------------------
+
+// Login-Request
+async function login(username, password) {
+    const response = await fetch(`${AUTH_URL}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identity: username, password })
+    });
+
+    if (!response.ok) {
+        throw new Error(`Login fehlgeschlagen`);
+    }
+
+    return response.json();
+}
+
+// Token speichern
+function saveToken(token) {
+    localStorage.setItem("authToken", token);
+}
+
+// Token holen
+function getToken() {
+    return localStorage.getItem("authToken");
+}
+
+// Token löschen
+function clearToken() {
+    localStorage.removeItem("authToken");
+}
+
+// Login Submit
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    const data = await login(username, password);
+    saveToken(data.token);
+
+    loginForm.reset();
+    showApp();
+    await loadNotes();
+});
+
+// Logout
+const logoutButton = document.querySelector("#logout");
+
+logoutButton.addEventListener("click", () => {
+    clearToken();
+    showLogin();
+    clearNotesView();
+});
+
+
+// --------------- Notizen -----------------
+
+// Notizen laden
 async function loadNotes() {
-    const response = await fetch(NOTES_ENDPOINT);
+    try {
+    const token = getToken();
+    const response = await fetch(NOTES_ENDPOINT, {
+        method: "GET",
+        headers: { "Content-Type" : "application/json" },
+        headers: { Authorization: `Bearer${token}`}
+    });
+
+    if (response.status === 401) {
+        clearToken();
+        showLogin();
+        throw new Error("Nicht autorisiert");
+    }
+
     if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
     }
     const notes = await response.json();
     renderNotes(notes);
-}
-
-async function loadNotes() {
-    const response = await fetch(NOTES_ENDPOINT);
-    if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+    } catch(error) {
+        console.error("Fehler beim Laden der Notizen: " + response.status);
     }
-    const notes = await response.json();
-    renderNotes(notes);
 }
 
+// Notizen darstellen
 function renderNotes(notes) {
     notesList.innerHTML = "";
 
@@ -33,6 +104,7 @@ function renderNotes(notes) {
     }
 }
 
+// Notizen erstellen (Post)
 async function createNote(noteData) {
     const response = await fetch(NOTES_ENDPOINT, {
         method: "POST",
@@ -49,6 +121,7 @@ async function createNote(noteData) {
     return response.json();
 }
 
+// Formular absenden
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -62,6 +135,7 @@ form.addEventListener("submit", async (event) => {
     await loadNotes();
 });
 
+// Fehlerbehandlung im UI
 async function init() {
     try {
         await loadNotes();
