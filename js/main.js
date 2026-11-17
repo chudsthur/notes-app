@@ -1,4 +1,3 @@
-// Start Config
 const BASE_URL = "http://notes.iso.lmeier.ch";
 const NOTES_ENDPOINT = `${BASE_URL}/api/collections/notes/records`;
 const AUTH_URL = `${BASE_URL}/api/collections/auth-with-password`;
@@ -73,8 +72,7 @@ async function loadNotes() {
     const token = getToken();
     const response = await fetch(NOTES_ENDPOINT, {
         method: "GET",
-        headers: { "Content-Type" : "application/json" },
-        headers: { Authorization: `Bearer${token}`}
+        headers: { "Content-Type" : "application/json", Authorization: `Bearer${token}`}
     });
 
     if (response.status === 401) {
@@ -95,9 +93,10 @@ async function loadNotes() {
 
 // Notizen darstellen
 function renderNotes(notes) {
+    console.log(notes);
     notesList.innerHTML = "";
 
-    for (const note of notes) {
+    for (const note of notes.items) {
         const li = document.createElement("li");
         li.textContent = `${note.title}: ${note.content}`;
         notesList.append(li);
@@ -133,6 +132,18 @@ form.addEventListener("submit", async (event) => {
     await createNote(noteData);
     form.reset();
     await loadNotes();
+});
+
+// Button Design
+const btns = document.querySelectorAll(".btn");
+
+btns.forEach((btn) => {
+    btn.addEventListener("mouseover", () => {
+        btn.style.borderColor = "#d4258be0";
+    });
+    btn.addEventListener("mouseout", () => {
+        btn.style.borderColor = "#535353";
+    });
 });
 
 // Fehlerbehandlung im UI

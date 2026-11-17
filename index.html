@@ -10,26 +10,29 @@
 
   <body>
 
-  <form id="login-form">
+    <h1 class="main-title">Notes-App</h1>
+
+  <form id="login-form" class="center">
     <input id="username" placeholder="Benutzername"
       required />
     <input id="password" type="password"
       placeholder="Passwort" required />
-    <button type="submit">Login</button>
+    <button type="submit" class="btn">Login</button>
   </form>
 
   <br>
+  <br>
 
-  <form id="note-form">
+  <form id="note-form" class="center">
     <input id="title" placeholder="Titel" required />
     <textarea id="content" placeholder="Notizinhalt" required></textarea>
-    <button type="submit">Speichern</button>
+    <button type="submit" class="btn">Speichern</button>
   </form>
 
   <ul id="notes-list"></ul>
 
 
-    <section id="liste">
+    <section id="liste" class="center">
     <div>
       <p>Title</p>
       <p>Content</p>
@@ -52,10 +55,13 @@
         });
       });
 
+
+
+
     </script>
 
     <br>
-    <button type="button" id="logout">Logout</button>
+    <button type="button" id="logout" class="logout-button btn">Logout</button>
 
     <script src="js/main.js"></script>
 
