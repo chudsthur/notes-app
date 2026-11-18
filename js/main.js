@@ -1,6 +1,6 @@
 const BASE_URL = "http://notes.iso.lmeier.ch";
 const NOTES_ENDPOINT = `${BASE_URL}/api/collections/notes/records`;
-const AUTH_URL = `${BASE_URL}/api/collections/auth-with-password`;
+const AUTH_URL = `${BASE_URL}/api/collections/auth/login`;
 
 const form = document.querySelector("#note-form");
 const notesList = document.querySelector("#notes-list");
@@ -43,8 +43,8 @@ function clearToken() {
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const username = usernameInput.value.trim();
-    const password = passwordInput.value.trim();
+    const username = document.querySelector("#username").value.trim();
+    const password = document.querySelector("#password").value.trim();
 
     const data = await login(username, password);
     saveToken(data.token);
@@ -86,6 +86,7 @@ async function loadNotes() {
     }
     const notes = await response.json();
     renderNotes(notes);
+
     } catch(error) {
         console.error("Fehler beim Laden der Notizen: " + response.status);
     }
