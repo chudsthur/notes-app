@@ -9,19 +9,21 @@
   </head>
 
   <body>
+    <div class="parent">
+      <div>
 
     <h1 class="main-title">Notes-App</h1>
 
-  <form id="login-form" class="center">
-    <input id="username" placeholder="Benutzername" required/>
-    <input id="password" type="password" placeholder="Passwort" required/>
-    <button type="submit" class="btn">Login</button>
-  </form>
+    <div id="logger">
+      <h3 class="center">Bitte loggen Sie sich ein.</h3>
+      <form id="login-form" class="center">
+        <input id="username" placeholder="Benutzername" required/>
+        <input id="password" type="password" placeholder="Passwort" required/>
+        <button type="submit" class="btn">Login</button>
+      </form>
+    </div>
 
-  <br>
-  <br>
-
-  <form id="note-form" class="center">
+  <form id="note-form" class="center" style="visibility: hidden;">
     <input id="title" placeholder="Titel" required />
     <textarea id="content" placeholder="Notizinhalt" required></textarea>
     <button type="submit" class="btn">Speichern</button>
@@ -60,5 +62,9 @@
 
     <script src="js/main.js"></script>
 
+      </div> 
+    </div>
+
   </body>
+
 </html>

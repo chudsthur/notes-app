@@ -1,6 +1,6 @@
 const BASE_URL = "http://notes.iso.lmeier.ch";
 const NOTES_ENDPOINT = `${BASE_URL}/api/collections/notes/records`;
-const AUTH_URL = `${BASE_URL}/api/collections/auth/login`;
+const AUTH_URL = `${BASE_URL}/api/collections/users/auth-with-password`;
 
 const form = document.querySelector("#note-form");
 const notesList = document.querySelector("#notes-list");
@@ -22,6 +22,18 @@ async function login(username, password) {
     }
 
     return response.json();
+}
+const logger = document.querySelector("#logger");
+
+function showApp() {
+    form.style.visibility = "";
+    logger.style.display = "none";
+}
+
+function showLogin() {
+
+    form.style.visibility = "hidden";
+    logger.style.display = "";
 }
 
 // Token speichern
@@ -60,7 +72,6 @@ const logoutButton = document.querySelector("#logout");
 logoutButton.addEventListener("click", () => {
     clearToken();
     showLogin();
-    clearNotesView();
 });
 
 

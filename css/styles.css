@@ -1,17 +1,30 @@
 body {
-    background-color: #181818;
+    background-color: #121212;
 }
 
 p { 
     font-family: Tahoma, sans-serif;
     border:1px solid #535353;
-    border-radius: 15px;
+    border-radius: 10px;
+    padding: 8px;
     background-color: #2b2b2b;
     color: #fafafa;;
     width:200px;
     position: relative;
     display: inline-block;
     height: auto;
+}
+
+h3 {
+    font-family: Tahoma, sans-serif;
+    color: #6d6d6d;
+    font-weight: 200;
+}
+
+.parent {
+    display: grid;
+    place-items: center;
+    min-height: 80vh;
 }
 
 .center {
@@ -22,17 +35,14 @@ p {
 
 .btn {
     background-color: #2b2b2b;
-    color: #999999;
+    color: #6d6d6d;
     border-color: #535353;
     transition: border-color 300ms;
     border-radius: 5px;
 }
 
 .logout-button {
-    background-color: #2b2b2b;
-    color: #999999;
-    border-radius: 20px;
-    border-color: #535353;
+    border-radius: 15px;
     padding: 10px;
     position: fixed;
     bottom: 20px;
