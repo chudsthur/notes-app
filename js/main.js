@@ -99,8 +99,7 @@ async function loadNotes() {
         throw new Error(`HTTP ${response.status}`);
     }
     const notes = await response.json();
-    console.log(notes);
-    renderNote(notes.items[0]);
+    renderNote(notes.items);
 
     } catch(error) {
         console.error("Fehler beim Laden der Notizen: " + response.status);
@@ -108,30 +107,32 @@ async function loadNotes() {
 }
 
 // Notizen darstellen
-function renderNote(note) {
-    const li = document.createElement("li");
+function renderNote(notes) {
     const liste = document.getElementById("liste");
+    liste.innerHTML = "";
 
-    li.innerHTML = `
-        <div class="note">
-            <strong>${note.title}</strong><br>
-            <span>${note.content}</span>
-            <button data-delete-id="${note.id}">Löschen</button>
-        </div>`;
-    liste.appendChild(li);
+    notes.forEach(note => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <div class="note">
+                <strong>${note.title}</strong><br>
+                <span>${note.content}</span>
+                <button data-delete-id="${note.id}">Löschen</button>
+            </div>`;
+        liste.appendChild(li);
+    });
 }
 
 // Notizen erstellen (Post)
 async function createNote(title, content) {
     const token = getToken();
-    console.log(token);
     const response = await fetch(NOTES_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json", Authorization: `${token}` },
         body: JSON.stringify({
             title: title,
             content: content, 
-            user: "v9eyy01c9te3ih1"
+            user: "k56y7m8ehwhed78"
         })
     });
 
