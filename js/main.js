@@ -65,6 +65,7 @@ loginForm.addEventListener("submit", async (event) => {
     saveToken(data.token);
 
     loginForm.reset();
+    await loadNotes();
     showApp();
     
 });
@@ -98,6 +99,7 @@ async function loadNotes() {
     if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
     }
+    
     const notes = await response.json();
     renderNote(notes.items);
 
@@ -117,7 +119,7 @@ function renderNote(notes) {
             <div class="note">
                 <strong>${note.title}</strong><br>
                 <span>${note.content}</span>
-                <button data-delete-id="${note.id}">Löschen</button>
+                <button data-delete-id="${note.id}" class="del">Löschen</button>
             </div>`;
         liste.appendChild(li);
     });
@@ -128,7 +130,7 @@ async function createNote(title, content) {
     const token = getToken();
     const response = await fetch(NOTES_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `${token}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
             title: title,
             content: content, 
@@ -172,7 +174,6 @@ async function updateNote(id, title, content) {
 	
 	return response.json();
 }
-
 
 // Notizen Delete
 async function deleteNote(id) {

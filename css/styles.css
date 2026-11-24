@@ -4,31 +4,19 @@ body {
 
 ul {
   list-style-type: none;
+  padding-left: 0;
 }
 
-.note:nth-child(odd) { 
+.note { 
     font-family: Tahoma, sans-serif;
     border:2px solid #4e28d8c9;
     border-radius: 10px;
     padding: 8px;
+    padding-bottom: 40px;
     margin: 4px;
     background-color: #806ace;
     color: #fafafa;;
-    width: auto;
-    position: relative;
-    display: inline-block;
-    height: auto;
-}
-
-.note:nth-child(even) { 
-    font-family: Tahoma, sans-serif;
-    border:2px solid #e0218ac9;
-    border-radius: 10px;
-    padding: 8px;
-    margin: 4px;
-    background-color: #cc5e9a;
-    color: #fafafa;;
-    width: auto;
+    width: 150px;
     position: relative;
     display: inline-block;
     height: auto;
@@ -51,7 +39,6 @@ h3 {
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-
 }
 
 .btn {
@@ -71,7 +58,6 @@ h3 {
     z-index: 1000;
     font-size: 17px;
 }
-
 .main-title {
     color: #fafafa;
     font-family: Tahoma, sans-serif;
@@ -81,8 +67,12 @@ h3 {
     justify-content: center;
     align-items: center;
 }
-
 .err {
     color: #e40b41;
     font-family: Tahoma, sans-serif;
+}
+.del {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
 }

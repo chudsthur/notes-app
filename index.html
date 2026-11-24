@@ -13,61 +13,37 @@
     <div class="parent">
       <div>
 
-    <!-- Title Web-App -->
-    <h1 class="main-title">Notes-App</h1>
+        <!-- Title Web-App -->
+        <h1 class="main-title">Notes-App</h1>
 
-    <!-- Login Form -->
-    <div id="logger">
+        <!-- Login Form -->
+        <div id="logger">
 
-      <h3 class="center">Bitte loggen Sie sich ein.</h3>
+          <h3 class="center">Bitte loggen Sie sich ein.</h3>
 
-      <form id="login-form" class="center">
-        <input id="username" placeholder="Benutzername" required/>
-        <input id="password" type="password" placeholder="Passwort" required/>
-        <button type="submit" class="btn">Login</button>
+          <form id="login-form" class="center">
+            <input id="username" placeholder="Benutzername" required/>
+            <input id="password" type="password" placeholder="Passwort" required/>
+            <button type="submit" class="btn">Login</button>
+          </form>
+
+        </div>
+
+      <!-- Note Form -->
+      <form id="note-form" class="center" style="visibility: hidden;">
+        <input id="title" placeholder="Titel" autocomplete="off" required />
+        <textarea id="content" placeholder="Notizinhalt" required></textarea>
+        <button type="submit" class="btn">Speichern</button>
       </form>
 
-      </div>
-
-  <!-- Note Form -->
-  <form id="note-form" class="center" style="visibility: hidden;">
-    <input id="title" placeholder="Titel" required />
-    <textarea id="content" placeholder="Notizinhalt" required></textarea>
-    <button type="submit" class="btn">Speichern</button>
-  </form>
-
-  <!-- Notes -->
-  <ul id="notes-list" class="center">
-    <section id="liste" class="center">
-    <div>
-      <p>Title</p>
-      <p>Content</p>
-    </div>
-    </section>
-
-  </ul>
+      <!-- Notes -->
+      <ul id="notes-list" class="center">
+        <section id="liste" class="center">
+        </section>
+      </ul>
   
-  <!-- Script -->
-    <script>
-      const url = "http://notes.iso.lmeier.ch/api/collections/notes/records";
-      fetch(url)
-        .then((res) => {
-          return res.json();
-        })
-        .then((notes) => {
-          const liste = document.getElementById("liste");
-        liste.innerHTML = "";
-        notes.items.forEach((note) => {
-          let paragraph = document.createElement("p");
-          paragraph.innerHTML = notes.title + "<br>" + note.content;
-          liste.appendChild(paragraph);
-        });
-      });
 
-    </script>
-
-
-    <button type="button" id="logout" class="logout-button btn">Logout</button>
+  <button type="button" id="logout" class="logout-button btn">Logout</button>
 
 
     <script src="js/main.js"></script>
