@@ -9,29 +9,35 @@
   </head>
 
   <body>
+    <!-- Parent Container-->
     <div class="parent">
       <div>
 
+    <!-- Title Web-App -->
     <h1 class="main-title">Notes-App</h1>
 
+    <!-- Login Form -->
     <div id="logger">
+
       <h3 class="center">Bitte loggen Sie sich ein.</h3>
+
       <form id="login-form" class="center">
         <input id="username" placeholder="Benutzername" required/>
         <input id="password" type="password" placeholder="Passwort" required/>
         <button type="submit" class="btn">Login</button>
       </form>
-    </div>
 
+      </div>
+
+  <!-- Note Form -->
   <form id="note-form" class="center" style="visibility: hidden;">
     <input id="title" placeholder="Titel" required />
     <textarea id="content" placeholder="Notizinhalt" required></textarea>
     <button type="submit" class="btn">Speichern</button>
   </form>
 
-  <ul id="notes-list"></ul>
-
-
+  <!-- Notes -->
+  <ul id="notes-list" class="center">
     <section id="liste" class="center">
     <div>
       <p>Title</p>
@@ -39,6 +45,9 @@
     </div>
     </section>
 
+  </ul>
+  
+  <!-- Script -->
     <script>
       const url = "http://notes.iso.lmeier.ch/api/collections/notes/records";
       fetch(url)
@@ -57,8 +66,9 @@
 
     </script>
 
-    <br>
+
     <button type="button" id="logout" class="logout-button btn">Logout</button>
+
 
     <script src="js/main.js"></script>
 

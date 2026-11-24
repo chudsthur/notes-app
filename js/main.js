@@ -5,6 +5,7 @@ const AUTH_URL = `${BASE_URL}/api/collections/users/auth-with-password`;
 const form = document.querySelector("#note-form");
 const notesList = document.querySelector("#notes-list");
 const loginForm = document.querySelector("#login-form");
+const logger = document.querySelector("#logger");
 
 
 // ------------------ Login ------------------
@@ -23,17 +24,19 @@ async function login(username, password) {
 
     return response.json();
 }
-const logger = document.querySelector("#logger");
 
-function showApp() {
-    form.style.visibility = "";
-    logger.style.display = "none";
+// Login Formular anzeigen
+function showLogin() {
+    form.style.visibility = "hidden";
+    notesList.style.display = "none";
+    logger.style.display = "";
 }
 
-function showLogin() {
-
-    form.style.visibility = "hidden";
-    logger.style.display = "";
+// Inhalt Web-App anzeigen
+function showApp() {
+    form.style.visibility = "";
+    notesList.style.display = "";
+    logger.style.display = "none";
 }
 
 // Token speichern
@@ -63,7 +66,7 @@ loginForm.addEventListener("submit", async (event) => {
 
     loginForm.reset();
     showApp();
-    await loadNotes();
+    
 });
 
 // Logout
@@ -83,7 +86,7 @@ async function loadNotes() {
     const token = getToken();
     const response = await fetch(NOTES_ENDPOINT, {
         method: "GET",
-        headers: { "Content-Type" : "application/json", Authorization: `Bearer${token}`}
+        headers: { "Content-Type" : "application/json", Authorization: `Bearer ${token}`}
     });
 
     if (response.status === 401) {
@@ -96,7 +99,8 @@ async function loadNotes() {
         throw new Error(`HTTP ${response.status}`);
     }
     const notes = await response.json();
-    renderNotes(notes);
+    console.log(notes);
+    renderNote(notes.items[0]);
 
     } catch(error) {
         console.error("Fehler beim Laden der Notizen: " + response.status);
@@ -104,25 +108,31 @@ async function loadNotes() {
 }
 
 // Notizen darstellen
-function renderNotes(notes) {
-    console.log(notes);
-    notesList.innerHTML = "";
+function renderNote(note) {
+    const li = document.createElement("li");
+    const liste = document.getElementById("liste");
 
-    for (const note of notes.items) {
-        const li = document.createElement("li");
-        li.textContent = `${note.title}: ${note.content}`;
-        notesList.append(li);
-    }
+    li.innerHTML = `
+        <div class="note">
+            <strong>${note.title}</strong><br>
+            <span>${note.content}</span>
+            <button data-delete-id="${note.id}">Löschen</button>
+        </div>`;
+    liste.appendChild(li);
 }
 
 // Notizen erstellen (Post)
-async function createNote(noteData) {
+async function createNote(title, content) {
+    const token = getToken();
+    console.log(token);
     const response = await fetch(NOTES_ENDPOINT, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(noteData)
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+            title: title,
+            content: content, 
+            user: "v9eyy01c9te3ih1"
+        })
     });
 
     if (!response.ok) {
@@ -136,22 +146,58 @@ async function createNote(noteData) {
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const noteData = {
-        title: document.querySelector("#title").value,
-        content: document.querySelector("#content").value
-    };
+    const title = form.elements["title"].value;
+    const content = form.elements["content"].value;
 
-    await createNote(noteData);
+    await createNote(title, content);
     form.reset();
     await loadNotes();
 });
 
-// Button Design
+// Notizen Patch
+async function updateNote(id, title, content) {
+	const response = await fetch(`${NOTES_ENDPOINT}/${id}`, {
+	    method: "PATCH", 
+	    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+	    body: JSON.stringify({
+            title: title,
+            content: content
+        })
+	});
+	 
+	if (!response.ok) {
+	    throw new Error(`HTTP ${response.status}`);
+	}
+	
+	return response.json();
+}
+
+
+// Notizen Delete
+async function deleteNote(id) {
+    const response = await fetch(`${NOTES_ENDPOINT}/${id}`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+}
+
+notesList.addEventListener("click", async (event) => {
+    const id = event.target.dataset.deleteId;
+    if (!id) return;
+
+    await deleteNote(id);
+    await loadNotes();
+});
+
+// Button Hover Lightup
 const btns = document.querySelectorAll(".btn");
 
 btns.forEach((btn) => {
     btn.addEventListener("mouseover", () => {
-        btn.style.borderColor = "#d4258be0";
+        btn.style.borderColor = "#e0218acc";
     });
     btn.addEventListener("mouseout", () => {
         btn.style.borderColor = "#535353";
@@ -161,11 +207,16 @@ btns.forEach((btn) => {
 // Fehlerbehandlung im UI
 async function init() {
     try {
-        await loadNotes();
+        if (!getToken()) {
+            showLogin();
+        } else {
+            showApp();
+            await loadNotes();
+        }
     } catch (error) {
         console.error(error);
         notesList.innerHTML =
-            "<li>Fehler beim Laden der Notizen</li>";
+            `<li class="err">Fehler beim Laden der Notizen</li>`;
     }
 }
 
