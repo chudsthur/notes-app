@@ -7,6 +7,10 @@ ul {
   padding-left: 0;
 }
 
+textarea {
+    resize: none;
+}
+
 .note { 
     font-family: Tahoma, sans-serif;
     border:2px solid #4e28d8c9;
@@ -20,6 +24,8 @@ ul {
     position: relative;
     display: inline-block;
     height: auto;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 h3 {
@@ -58,6 +64,7 @@ h3 {
     z-index: 1000;
     font-size: 17px;
 }
+
 .main-title {
     color: #fafafa;
     font-family: Tahoma, sans-serif;
@@ -67,12 +74,30 @@ h3 {
     justify-content: center;
     align-items: center;
 }
+
 .err {
     color: #e40b41;
     font-family: Tahoma, sans-serif;
 }
+
 .del {
     position: absolute;
     right: 8px;
     bottom: 8px;
+}
+
+summary::marker {
+    content: "🖍 ";
+}
+
+hr {
+    border-top: 1px dashed #fafafa;
+}
+
+.editInput {
+    width: 95.5%;
+}
+
+.editContent {
+    width: 95.5%;
 }

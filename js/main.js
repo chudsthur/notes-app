@@ -117,9 +117,22 @@ function renderNote(notes) {
         const li = document.createElement("li");
         li.innerHTML = `
             <div class="note">
+
+                <details>
+                    <summary>Edit</summary>
+                    <form class="edit-form" data-id="${note.id}">
+                        <input name="editTitle" placeholder="Neuer Titel" autocomplete="off" class="editInput">
+                        <textarea name="editContent" placeholder="Neuer Notizinhalt" class="editContent"></textarea>
+                        <button type="submit">Speichern</button>
+                    </form>
+                </details>
+                <hr/>
+
                 <strong>${note.title}</strong><br>
                 <span>${note.content}</span>
+
                 <button data-delete-id="${note.id}" class="del">Löschen</button>
+
             </div>`;
         liste.appendChild(li);
     });
@@ -127,6 +140,7 @@ function renderNote(notes) {
 
 // Notizen erstellen (Post)
 async function createNote(title, content) {
+    try {
     const token = getToken();
     const response = await fetch(NOTES_ENDPOINT, {
         method: "POST",
@@ -143,6 +157,10 @@ async function createNote(title, content) {
     }
 
     return response.json();
+
+    } catch(error) {
+        console.error("Fehler beim Createn der Notiz: " + response.status);
+    }
 }
 
 // Formular absenden
@@ -159,6 +177,7 @@ form.addEventListener("submit", async (event) => {
 
 // Notizen Patch
 async function updateNote(id, title, content) {
+    try {
 	const response = await fetch(`${NOTES_ENDPOINT}/${id}`, {
 	    method: "PATCH", 
 	    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -173,16 +192,44 @@ async function updateNote(id, title, content) {
 	}
 	
 	return response.json();
+
+    } catch(error) {
+        console.error("Fehler beim Patchen der Notiz: " + response.status);
+    }
 }
+
+let currentEditId = null;
+	 
+notesList.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!event.target.matches(".edit-form")) return;
+
+	if (!currentEditId) return;
+	 
+    const editForm = event.target;
+    const title = editForm.elements.editTitle.value;
+    const content = editForm.elements.editContent.value;
+	 
+    await updateNote(currentEditId, title, content);
+    currentEditId = null;
+    editForm.reset();
+    await loadNotes();
+});
 
 // Notizen Delete
 async function deleteNote(id) {
+    try {
     const response = await fetch(`${NOTES_ENDPOINT}/${id}`, {
         method: "DELETE"
     });
 
     if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
+    }
+
+    } catch(error) {
+        console.error("Fehler beim Löschen der Notizen: " + response.status);
     }
 }
 
