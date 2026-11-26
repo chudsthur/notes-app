@@ -111,6 +111,8 @@ async function loadNotes() {
     }
 }
 
+let currentEditId = null;
+
 // Notizen darstellen
 function renderNote(notes) {
     const liste = document.getElementById("liste");
@@ -123,7 +125,7 @@ function renderNote(notes) {
 
                 <details>
                     <summary>Edit</summary>
-                    <form class="edit-form" data-id="${note.id}">
+                    <form class="edit-form" data-edit-id="${note.id}">
                         <input id="editTitle" placeholder="Neuer Titel" autocomplete="off" class="editInput">
                         <textarea id="editContent" placeholder="Neuer Notizinhalt" class="editContent"></textarea>
                         <button type="submit">Speichern</button>
@@ -138,6 +140,23 @@ function renderNote(notes) {
 
             </div>`;
         liste.appendChild(li);
+
+    li.querySelector(".edit-form").addEventListener("submit", async (event) => {
+        currentEditId = event.target.dataset.editId;
+        event.preventDefault();
+
+    	if (!currentEditId) return;
+
+    	const editForm = li.querySelector(".edit-form"); 
+
+        const title = editForm.querySelector("#editTitle").value;
+        const content = editForm.querySelector("#editContent").value;
+	 
+        await updateNote(currentEditId, title, content);
+        currentEditId = null;
+        editForm.reset();
+        await loadNotes();
+        });
     });
 }
 
@@ -181,12 +200,14 @@ form.addEventListener("submit", async (event) => {
 // Notizen Patch
 async function updateNote(id, title, content) {
     try {
+    const token = getToken();
 	const response = await fetch(`${NOTES_ENDPOINT}/${id}`, {
 	    method: "PATCH", 
 	    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
 	    body: JSON.stringify({
             title: title,
-            content: content
+            content: content,
+            user: "k56y7m8ehwhed78"
         })
 	});
 	 
@@ -197,13 +218,11 @@ async function updateNote(id, title, content) {
 	return response.json();
 
     } catch(error) {
-        console.error("Fehler beim Patchen der Notiz: " + response.status);
+        console.error("Fehler beim Patchen der Notiz: " + error.message);
     }
 }
-
-let currentEditId = null;
 	 
-notesList.addEventListener("submit", async (event) => {
+/*notesList.addEventListener("submit", async (event) => {
     event.preventDefault();
 
 	if (!currentEditId) return;
@@ -217,7 +236,7 @@ notesList.addEventListener("submit", async (event) => {
     currentEditId = null;
     editForm.reset();
     await loadNotes();
-});
+}); */
 
 // Notizen Delete
 async function deleteNote(id) {
