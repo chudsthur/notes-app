@@ -6,6 +6,7 @@ const form = document.querySelector("#note-form");
 const notesList = document.querySelector("#notes-list");
 const loginForm = document.querySelector("#login-form");
 const logger = document.querySelector("#logger");
+const formWrapper = document.querySelector(".form-wrapper")
 
 
 // ------------------ Login ------------------
@@ -27,6 +28,7 @@ async function login(username, password) {
 
 // Login Formular anzeigen
 function showLogin() {
+    formWrapper.style.visibility = "hidden";
     form.style.visibility = "hidden";
     notesList.style.display = "none";
     logger.style.display = "";
@@ -34,7 +36,8 @@ function showLogin() {
 
 // Inhalt Web-App anzeigen
 function showApp() {
-    form.style.visibility = "";
+    formWrapper.style.visibility = "";
+    form.style.visibility = ""
     notesList.style.display = "";
     logger.style.display = "none";
 }
@@ -121,8 +124,8 @@ function renderNote(notes) {
                 <details>
                     <summary>Edit</summary>
                     <form class="edit-form" data-id="${note.id}">
-                        <input name="editTitle" placeholder="Neuer Titel" autocomplete="off" class="editInput">
-                        <textarea name="editContent" placeholder="Neuer Notizinhalt" class="editContent"></textarea>
+                        <input id="editTitle" placeholder="Neuer Titel" autocomplete="off" class="editInput">
+                        <textarea id="editContent" placeholder="Neuer Notizinhalt" class="editContent"></textarea>
                         <button type="submit">Speichern</button>
                     </form>
                 </details>
@@ -203,13 +206,12 @@ let currentEditId = null;
 notesList.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    if (!event.target.matches(".edit-form")) return;
-
 	if (!currentEditId) return;
-	 
-    const editForm = event.target;
-    const title = editForm.elements.editTitle.value;
-    const content = editForm.elements.editContent.value;
+
+	const editForm = notesList.querySelector(".edit-form"); 
+
+    const title = editForm.elements["editTitle"].value;
+    const content = editForm.elements["editContent"].value;
 	 
     await updateNote(currentEditId, title, content);
     currentEditId = null;

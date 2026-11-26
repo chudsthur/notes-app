@@ -1,3 +1,4 @@
+/* Elements */
 body {
     background-color: #121212;
 }
@@ -11,29 +12,21 @@ textarea {
     resize: none;
 }
 
-.note { 
-    font-family: Tahoma, sans-serif;
-    border:2px solid #4e28d8c9;
-    border-radius: 10px;
-    padding: 8px;
-    padding-bottom: 40px;
-    margin: 4px;
-    background-color: #806ace;
-    color: #fafafa;;
-    width: 150px;
-    position: relative;
-    display: inline-block;
-    height: auto;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
 h3 {
     font-family: Tahoma, sans-serif;
     color: #6d6d6d;
     font-weight: 200;
 }
 
+hr {
+    border-top: 1px dashed #fafafa;
+}
+
+summary::marker {
+    content: "🖍 ";
+}
+
+/* Classes */
 .parent {
     display: grid;
     place-items: center;
@@ -45,6 +38,41 @@ h3 {
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
+}
+
+.main-title {
+    color: #fafafa;
+    font-family: Tahoma, sans-serif;
+    font-weight: 800;
+    font-size:40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.form-wrapper {
+    background: #1d1d1d;
+    border: 2px solid #3f3f3f;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    width: auto;
+    height: auto;
+}
+
+#content {
+    height: 40px;
+    margin-left: 8px;
+    margin-right: 8px;
+}
+
+.note-form {
+    width: 100%;
+}
+
+.err {
+    color: #e40b41;
+    font-family: Tahoma, sans-serif;
 }
 
 .btn {
@@ -65,19 +93,30 @@ h3 {
     font-size: 17px;
 }
 
-.main-title {
-    color: #fafafa;
+.note { 
     font-family: Tahoma, sans-serif;
-    font-weight: 800;
-    font-size:40px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    border:2px solid #4e28d8c9;
+    border-radius: 10px;
+    padding: 8px;
+    padding-bottom: 40px;
+    margin: 4px;
+    background-color: #806ace;
+    color: #fafafa;;
+    width: 150px;
+    position: relative;
+    display: inline-block;
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
-.err {
-    color: #e40b41;
-    font-family: Tahoma, sans-serif;
+/* Edit */
+.editInput {
+    width: 95.5%;
+}
+
+.editContent {
+    width: 95.5%;
 }
 
 .del {
@@ -86,18 +125,3 @@ h3 {
     bottom: 8px;
 }
 
-summary::marker {
-    content: "🖍 ";
-}
-
-hr {
-    border-top: 1px dashed #fafafa;
-}
-
-.editInput {
-    width: 95.5%;
-}
-
-.editContent {
-    width: 95.5%;
-}
