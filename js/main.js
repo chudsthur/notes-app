@@ -82,6 +82,97 @@ logoutButton.addEventListener("click", () => {
 });
 
 
+// --------------- Suchen & Filtern -------------------
+
+// State
+let allNotes = [];
+
+const uiState = {
+    searchTerm: "",
+    status: "all",
+    sortBy: "newest"
+};
+
+// Textsuche
+function applySearch(notes, term) {
+    const normalized = term.trim().toLowerCase();
+    console.log("test1");
+
+    if (!normalized) return notes;
+    console.log("test2");
+
+    return notes.filter((note) => {
+        const title = note.title.toLowerCase();
+        const content = note.content.toLowerCase();
+        console.log("test3");
+        return title.includes(normalized)
+            || content.includes(normalized);
+    });
+}
+
+// Statusfilter
+function applyStatusFilter(notes, status) {
+    if (status === "all") return notes;
+    if (status === "done")
+        return notes.filter((note) => note.done === true);
+    return notes.filter((note) => note.done === false);
+}
+
+// Sortierung
+function applySort(notes, sortBy) {
+    const cloned = [...notes];
+
+    if (sortBy === "oldest") {
+        return cloned.sort((a, b) =>
+            new Date(a.createdAt) - new Date(b.createdAt));
+    }
+
+    if (sortBy === "title-asc") {
+        return cloned.sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    return cloned.sort((a, b) =>
+        new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+// Pipeline kombinieren
+function getVisibleNotes() {
+    let visible = allNotes;
+    visible = applySearch(visible, uiState.searchTerm);
+    visible = applyStatusFilter(visible, uiState.status);
+    visible = applySort(visible, uiState.sortBy);
+    return visible;
+}
+
+function refreshView() {
+    renderNote(getVisibleNotes());
+}
+
+// Event Textsuche
+const searchInput = document.querySelector("#search-input");
+
+searchInput.addEventListener("input", (event) => {
+    uiState.searchTerm = event.target.value;
+    refreshView();
+});
+
+// Event Statusfilter
+const statusFilter = document.querySelector("#status-filter");
+
+statusFilter.addEventListener("change", (event) => {
+    uiState.status = event.target.value;
+    refreshView();
+});
+
+// Event Sortierung
+const sortSelect = document.querySelector("#sort-select");
+
+sortSelect.addEventListener("change", (event) => {
+    uiState.sortBy = event.target.value;
+    refreshView();
+});
+
+
 // --------------- Notizen -----------------
 
 // Notizen laden
@@ -126,8 +217,8 @@ function renderNote(notes) {
                 <details>
                     <summary>Edit</summary>
                     <form class="edit-form" data-edit-id="${note.id}">
-                        <input id="editTitle" placeholder="Neuer Titel" autocomplete="off" class="editInput">
-                        <textarea id="editContent" placeholder="Neuer Notizinhalt" class="editContent"></textarea>
+                        <input id="editTitle" placeholder="Neuer Titel" autocomplete="off" class="editInput" required>
+                        <textarea id="editContent" placeholder="Neuer Notizinhalt" class="editContent" required></textarea>
                         <button type="submit">Speichern</button>
                     </form>
                 </details>
@@ -136,26 +227,31 @@ function renderNote(notes) {
                 <strong>${note.title}</strong><br>
                 <span>${note.content}</span>
 
+                <div class="doneBox">
+                    <input type="checkbox" id="doneBox" name="doneBox" />
+                    <label>Done</label>
+                </div>
+
                 <button data-delete-id="${note.id}" class="del">Löschen</button>
 
             </div>`;
         liste.appendChild(li);
 
-    li.querySelector(".edit-form").addEventListener("submit", async (event) => {
-        currentEditId = event.target.dataset.editId;
-        event.preventDefault();
+        const editForm = li.querySelector(".edit-form");
 
-    	if (!currentEditId) return;
+        editForm.addEventListener("submit", async (event) => {
+            currentEditId = event.target.dataset.editId;
+            event.preventDefault();
 
-    	const editForm = li.querySelector(".edit-form"); 
+    	    if (!currentEditId) return;
 
-        const title = editForm.querySelector("#editTitle").value;
-        const content = editForm.querySelector("#editContent").value;
+            const title = editForm.querySelector("#editTitle").value;
+            const content = editForm.querySelector("#editContent").value;
 	 
-        await updateNote(currentEditId, title, content);
-        currentEditId = null;
-        editForm.reset();
-        await loadNotes();
+            await updateNote(currentEditId, title, content);
+            currentEditId = null;
+            editForm.reset();
+            await loadNotes();
         });
     });
 }
@@ -222,22 +318,6 @@ async function updateNote(id, title, content) {
     }
 }
 	 
-/*notesList.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-	if (!currentEditId) return;
-
-	const editForm = notesList.querySelector(".edit-form"); 
-
-    const title = editForm.elements["editTitle"].value;
-    const content = editForm.elements["editContent"].value;
-	 
-    await updateNote(currentEditId, title, content);
-    currentEditId = null;
-    editForm.reset();
-    await loadNotes();
-}); */
-
 // Notizen Delete
 async function deleteNote(id) {
     try {

@@ -22,6 +22,13 @@ hr {
     border-top: 1px dashed #fafafa;
 }
 
+select {
+    background-color: #2b2b2b;
+    color: #808080;
+    border-color: #535353;
+    border-radius: 5px;
+}
+
 summary::marker {
     content: "🖍 ";
 }
@@ -60,8 +67,9 @@ summary::marker {
     height: auto;
 }
 
-.note-form {
-    width: 100%;
+.search-wrapper {
+    margin: 16px;
+    margin-bottom: 30px;
 }
 
 .err {
@@ -119,3 +127,25 @@ summary::marker {
     bottom: 8px;
 }
 
+.doneBox {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+}
+
+#title {
+    padding: 4px;
+}
+
+#content {
+    padding: 4px;
+}
+
+#search-input {
+    background-color: #1d1d1d;
+    color: #949494;
+    border-color: #3f3f3f;
+    border-radius: 5px;
+    width: 300px;
+    padding: 10px;
+}
