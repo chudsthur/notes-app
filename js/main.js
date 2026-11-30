@@ -9,6 +9,8 @@ const logger = document.querySelector("#logger");
 const formWrapper = document.querySelector(".form-wrapper")
 
 
+
+
 // ------------------ Login ------------------
 
 // Login-Request
@@ -82,12 +84,14 @@ logoutButton.addEventListener("click", () => {
 });
 
 
+
+
 // --------------- Suchen & Filtern -------------------
 
 // State
 let allNotes = [];
 
-const uiState = {
+const state = {
     searchTerm: "",
     status: "all",
     sortBy: "newest"
@@ -96,15 +100,12 @@ const uiState = {
 // Textsuche
 function applySearch(notes, term) {
     const normalized = term.trim().toLowerCase();
-    console.log("test1");
 
-    if (!normalized) return notes;
-    console.log("test2");
+    if (!normalized) loadNotes();
 
     return notes.filter((note) => {
         const title = note.title.toLowerCase();
         const content = note.content.toLowerCase();
-        console.log("test3");
         return title.includes(normalized)
             || content.includes(normalized);
     });
@@ -136,23 +137,23 @@ function applySort(notes, sortBy) {
 }
 
 // Pipeline kombinieren
-function getVisibleNotes() {
+function getVisibleNotes(notes) {
     let visible = allNotes;
-    visible = applySearch(visible, uiState.searchTerm);
-    visible = applyStatusFilter(visible, uiState.status);
-    visible = applySort(visible, uiState.sortBy);
+    visible = applySearch(visible, state.searchTerm);
+    visible = applyStatusFilter(visible, state.status);
+    visible = applySort(visible, state.sortBy);
     return visible;
 }
 
 function refreshView() {
-    renderNote(getVisibleNotes());
+    renderNote(getVisibleNotes(allNotes));
 }
 
 // Event Textsuche
 const searchInput = document.querySelector("#search-input");
 
 searchInput.addEventListener("input", (event) => {
-    uiState.searchTerm = event.target.value;
+    state.searchTerm = searchInput.value;
     refreshView();
 });
 
@@ -160,7 +161,7 @@ searchInput.addEventListener("input", (event) => {
 const statusFilter = document.querySelector("#status-filter");
 
 statusFilter.addEventListener("change", (event) => {
-    uiState.status = event.target.value;
+    state.status = statusFilter.value;
     refreshView();
 });
 
@@ -168,9 +169,11 @@ statusFilter.addEventListener("change", (event) => {
 const sortSelect = document.querySelector("#sort-select");
 
 sortSelect.addEventListener("change", (event) => {
-    uiState.sortBy = event.target.value;
+    state.sortBy = sortSelect.value;
     refreshView();
 });
+
+
 
 
 // --------------- Notizen -----------------
@@ -228,7 +231,7 @@ function renderNote(notes) {
                 <span>${note.content}</span>
 
                 <div class="doneBox">
-                    <input type="checkbox" id="doneBox" name="doneBox" />
+                    <input type="checkbox" id="doneBox" data-edit-id="${note.id}" />
                     <label>Done</label>
                 </div>
 
@@ -237,6 +240,7 @@ function renderNote(notes) {
             </div>`;
         liste.appendChild(li);
 
+        // Eventlister Editfunktion
         const editForm = li.querySelector(".edit-form");
 
         editForm.addEventListener("submit", async (event) => {
@@ -253,6 +257,21 @@ function renderNote(notes) {
             editForm.reset();
             await loadNotes();
         });
+
+        // Eventlistener Done Checkbox
+        const doneCheck = li.querySelector("#doneBox");
+
+        doneCheck.addEventListener("change", async (event) =>{
+            currentEditId = event.target.dataset.editId;
+            event.preventDefault();
+
+            if (!currentEditId) return;
+
+            const done = doneCheck.value;
+
+            await noteDone(done, currentEditId);
+            await loadNotes();
+        })
     });
 }
 
@@ -341,6 +360,26 @@ notesList.addEventListener("click", async (event) => {
     await deleteNote(id);
     await loadNotes();
 });
+
+// Done Checkbox
+async function noteDone(done, id) {
+    try {
+    const token = getToken();
+    const response = await fetch(`${NOTES_ENDPOINT}/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+            done: done
+        })
+    });
+    if (!response.ok) {
+	    throw new Error(`HTTP ${response.status}`);
+	}
+
+    } catch(error) {
+        console.error("Fehler beim checken der Notiz Box: " + error.message);
+    }
+}
 
 // Button Hover Lightup
 const btns = document.querySelectorAll(".btn");
